@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unlimited Trail</title>
+<meta name="theme-color" content="#1F5C4A">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F2;--surface:#fff;--ink:#12242C;--muted:#4F636B;--line:#CBD7D6;
+  --forest:#1F5C4A;--on-forest:#F2F8F6;--glacier:#BFD9E0;--flag:#D9482B;
+  --amber:#B47A00;--blue:#2D6BB5;
+  --head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1B20;--surface:#17272D;--ink:#E6EFEE;--muted:#9DB0B5;--line:#2C4249;
+  --forest:#5FB89A;--on-forest:#0F1B20;--glacier:#274650;--flag:#F2704F;--amber:#E8B84B;--blue:#7FB2F0}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.015em;line-height:1.15}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+[hidden]{display:none!important}
+header.top{background:var(--forest);color:var(--on-forest);padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+header.top b{font-family:var(--head);font-size:20px;font-weight:800}
+header.top span{font-size:14px;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:18px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:8px}
+.muted{color:var(--muted);font-size:15px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.big{font-family:var(--head);font-weight:800;font-size:44px;line-height:1}
+.bar{height:12px;background:var(--glacier);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:var(--forest);transition:width .35s}
+.btn{display:inline-block;background:var(--forest);color:var(--on-forest);border:0;border-radius:8px;padding:13px 18px;font:600 16px var(--body);cursor:pointer;text-decoration:none;text-align:center}
+.btn.block{display:block;width:100%}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1.5px solid currentColor;white-space:nowrap}
+.s-locked{color:var(--muted)}.s-submitted{color:var(--amber)}.s-review{color:var(--blue)}.s-verified{color:var(--forest)}.s-rejected{color:var(--flag)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;font:inherit;color:var(--ink);cursor:pointer}
+.item b{font-family:var(--head);font-size:17px;display:block}
+.item small{color:var(--muted)}
+.catT{display:flex;justify-content:space-between;margin:20px 0 8px;font-family:var(--head);font-weight:800;font-size:19px}
+.catT em{font-style:normal;font-family:var(--body);font-weight:500;color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;margin:12px 0 5px}
+input[type=text],select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:400}
+.chk input{margin-top:4px;width:20px;height:20px;flex:none}
+.note{background:var(--glacier);border-radius:8px;padding:12px 14px;font-size:15px;margin:12px 0}
+.note.warn{border-left:5px solid var(--flag)}
+.steps{display:grid;gap:12px}
+.step{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface)}
+.step h3{font-size:17px;margin-bottom:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin-top:8px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500}
+#preview{max-width:100%;max-height:260px;border-radius:8px;margin-top:10px;display:none}
+#map{height:380px;border-radius:10px;border:1px solid var(--line);background:var(--glacier)}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stamp{border:1.5px dashed var(--muted);border-radius:8px;padding:12px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--head);font-weight:500;line-height:1.2;background:var(--bg)}
+.stamp small{font-family:var(--body);font-weight:600;color:var(--muted)}
+.stamp.ok{border:2px solid var(--forest);background:color-mix(in srgb,var(--forest) 14%,var(--surface));transform:rotate(-1.2deg)}
+.stamp.ok small{color:var(--forest)}
+ul.check{list-style:none;padding:0;display:grid;gap:8px}
+ul.check li{padding-left:28px;position:relative}
+ul.check li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;height:12px;border:2px solid var(--muted);border-radius:50%}
+ul.check li.done::before{background:var(--forest);border-color:var(--forest)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{background:none;border:0;color:var(--muted);font:600 11px var(--body);padding:9px 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--forest)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:20px;width:min(94vw,520px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog img{max-width:100%;border-radius:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20;display:none;max-width:92vw;font-size:15px}
+#reg{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:none;padding:30px 20px}
+#reg .in{max-width:460px;margin:0 auto}
+#reg h1{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:.95;margin-bottom:8px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="reg">
+  <div class="in">
+    <h1>Unlimited Trail</h1>
+    <p class="muted" style="margin-bottom:6px;color:var(--forest);font-weight:600">Explore. Verify. Collect. Conquer.</p>
+    <p style="margin:12px 0">O‘zbekistonning 18 ta tabiiy maskanini mustaqil kashf eting. Har bir tashrifni GPS va foto bilan tasdiqlang.</p>
+    <div id="rFields">
+      <label for="rName">Ismingiz</label>
+      <input id="rName" type="text" autocomplete="name">
+      <label for="rContact">Telefon yoki email</label>
+      <input id="rContact" type="text" autocomplete="tel">
+    </div>
+    <label class="chk"><input id="rConsent" type="checkbox"><span>Tashrifni tasdiqlash uchun joylashuvim (faqat “Tashrifni yuborish” bosilganda, bir martalik) va suratlarim ishlatilishiga roziman.</span></label>
+    <button class="btn block" id="rGo" type="button">Boshlash</button>
+    <p class="muted" id="rNote" style="margin-top:12px"></p>
+  </div>
+</div>
+
+<header class="top"><b>Unlimited Trail</b><span id="hId"></span></header>
+
+<main>
+  <section class="view" id="v-passport">
+    <div class="card">
+      <div class="row"><div><h2 id="pName">Explorer</h2><div class="muted" id="pId"></div></div><div class="big"><span id="pCount">0</span><span class="muted" style="font-size:22px">/18</span></div></div>
+      <div class="bar"><i id="pBar" style="width:0"></i></div>
+      <div class="muted" id="pSum"></div>
+    </div>
+    <div id="pList"></div>
+  </section>
+
+  <section class="view" id="v-map">
+    <div class="card"><h2>Explore Map</h2><p class="muted">OpenStreetMap asosidagi xarita. Marker faqat koordinatasi tasdiqlangan manzillar uchun chiqadi.</p></div>
+    <div id="map" role="application" aria-label="Xarita"></div>
+    <div class="note" id="mapNote"></div>
+    <button class="btn alt" id="mapMe" type="button">Mening joylashuvim</button>
+  </section>
+
+  <section class="view" id="v-dest"><div id="dList"></div></section>
+
+  <section class="view" id="v-verify">
+    <div class="card"><h2>Verify Visit</h2><p class="muted">Manzilga yetib borgach, joylashuvni aniqlang, foto oling va yuboring.</p></div>
+    <div class="steps">
+      <div class="step"><h3>1. Manzilni tanlang</h3><select id="vDest" aria-label="Manzil"></select></div>
+      <div class="step"><h3>2. GPS joylashuvi</h3>
+        <button class="btn" id="vGps" type="button">Joylashuvni aniqlash</button>
+        <dl class="kv" id="vGpsInfo" hidden></dl>
+        <div class="muted" id="vGpsMsg"></div></div>
+      <div class="step"><h3>3. Foto</h3>
+        <input id="vFile" type="file" accept="image/*" capture="environment">
+        <img id="preview" alt="Yuklangan foto">
+        <div class="muted" id="vPhotoMsg">Manzilni tasdiqlovchi o‘z suratingizni oling.</div></div>
+      <div class="step"><h3>4. Yuborish</h3><button class="btn block" id="vSend" type="button">Tashrifni yuborish</button></div>
+    </div>
+    <div class="note warn">Doimiy GPS kuzatuvi yo‘q. Joylashuv faqat “Joylashuvni aniqlash” bosilganda bir marta olinadi. GPS bo‘lmasa, tashrif qo‘lda tekshiruvga tushadi.</div>
+    <h3 style="margin:18px 0 8px">Tashriflar tarixi</h3>
+    <div id="vHist"></div>
+  </section>
+
+  <section class="view" id="v-ach">
+    <div class="card"><h2>Achievements</h2><p class="muted">Har bir kategoriyada 3/3 bo‘lishi kerak.</p></div>
+    <div id="aList"></div>
+    <div class="note" id="adminNote" hidden>Under Review holatidagi tashriflarni administrator Telegram orqali tekshiradi. Natija sizga bot xabari sifatida keladi.</div>
+    <details class="card" id="demoAdmin" hidden>
+      <summary>Demo administrator</summary>
+      <p class="muted" style="margin:8px 0">Faqat brauzerdagi demo rejim uchun. Haqiqiy rejimda admin Telegram guruhida tasdiqlaydi.</p>
+      <div id="adminList"></div>
+    </details>
+  </section>
+
+  <section class="view" id="v-fin">
+    <div class="card"><h2>Finisher</h2><div id="fStatus"></div></div>
+    <div class="card"><h3 style="margin-bottom:10px">Finisher olish tartibi</h3><ul class="check" id="fSteps"></ul></div>
+    <div class="card" id="fAct"></div>
+    <div class="note">Medal avtomatik bepul deb va’da qilinmaydi: uning narxi challenge narxiga kiritilishi yoki alohida to‘lanishi biznes modelida belgilanadi. 18/18 natija medalga bo‘lgan huquqni beradi.</div>
+    <details class="card" id="dataBox"><summary>Ma’lumotlarim (demo rejim)</summary>
+      <p class="muted" style="margin:8px 0">Ma’lumotlar shu qurilmada saqlanadi.</p>
+      <button class="btn alt sm" id="exportBtn" type="button">Yuklab olish (JSON)</button>
+      <button class="btn alt sm" id="wipeBtn" type="button">Hammasini o‘chirish</button>
+    </details>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Bo‘limlar">
+  <button role="tab" data-v="passport" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg>Passport</button>
+  <button role="tab" data-v="map" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Xarita</button>
+  <button role="tab" data-v="dest" aria-selected="false"><svg viewBox="0 0 24 24"><path d="m3 20 6-11 4 6 3-4 5 9z"/></svg>Manzillar</button>
+  <button role="tab" data-v="verify" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><path d="m9 10 2 2 4-4"/></svg>Tasdiq</button>
+  <button role="tab" data-v="ach" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>Yutuqlar</button>
+  <button role="tab" data-v="fin" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg>Finisher</button>
+</nav>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:16px"><button class="btn alt" id="dlgClose" type="button">Yopish</button><button class="btn" id="dlgVerify" type="button">Tasdiqlash</button></div></dialog>
+<dialog id="dlg2"><h2 style="margin-bottom:10px">Sertifikat</h2><img id="certImg" alt="Finisher sertifikati"><p class="muted" style="margin:10px 0">Telegram’da rasmni bosib turib saqlang yoki “Yuklab olish” ni bosing.</p><div class="row"><button class="btn alt" id="dlg2Close" type="button">Yopish</button><a class="btn" id="certDl" download="finisher.png">Yuklab olish</a></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   SOZLAMA: Cloudflare Worker manzilini shu yerga yozing.
+   Masalan: "https://unlimited-trail.<akkaunt>.workers.dev"
+   Bo‘sh qoldirilsa — demo rejim (ma’lumot faqat qurilmada).
+   Manzillar ma’lumoti: destinations.json (koordinata, radius va h.k.)
+   ============================================================ */
+var API = "";
+var MAX_ACCURACY = 50;
+
+var TG = window.Telegram && window.Telegram.WebApp;
+var IN_TG = !!(TG && TG.initData);
+var REMOTE = IN_TG && !!API;
+var CATS = [], DESTS = [];
+var KEY = "ut_state_v1";
+var S = { user: null, visits: [], finisher: null };
+
+var $ = function (id) { return document.getElementById(id) };
+function esc(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML }
+function toast(m) { var t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = "none" }, 3400) }
+function hap(k) { try { TG.HapticFeedback.notificationOccurred(k) } catch (e) {} }
+function rid(n) { var s = "", c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; for (var i = 0; i < n; i++) s += c[Math.floor(Math.random() * c.length)]; return s }
+function fmtDate(t) { return new Date(t).toLocaleString("uz-UZ", { dateStyle: "short", timeStyle: "short" }) }
+
+if (IN_TG) { try { TG.ready(); TG.expand(); TG.setHeaderColor("#1F5C4A"); TG.setBackgroundColor("#EEF3F2") } catch (e) {} }
+
+/* ---------- saqlash / API ---------- */
+function loadLocal() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.visits) return s } catch (e) {} return { user: null, visits: [], finisher: null } }
+function save() { if (REMOTE) return true; try { localStorage.setItem(KEY, JSON.stringify(S)); return true } catch (e) { toast("Xotira to‘ldi. Ma’lumot saqlanmadi."); return false } }
+function api(path, opt) {
+  opt = opt || {};
+  opt.headers = Object.assign({ Authorization: "tma " + TG.initData }, opt.headers || {});
+  return fetch(API + path, opt).then(function (r) {
+    return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Xatolik"); return j });
+  });
+}
+function refresh() {
+  if (!REMOTE) { renderAll(); return Promise.resolve() }
+  return api("/api/state").then(function (j) { S.visits = j.visits || []; S.finisher = j.finisher; renderAll() })
+    .catch(function (e) { toast("Ma’lumot yuklanmadi: " + e.message) });
+}
+
+/* ---------- holat ---------- */
+var LABEL = { locked: "Locked", submitted: "Submitted", review: "Under Review", verified: "Verified", rejected: "Rejected" };
+var PRI = { rejected: 1, submitted: 2, review: 3, verified: 4 };
+function destById(id) { return DESTS.filter(function (d) { return d.id === id })[0] }
+function catName(id) { return CATS.filter(function (c) { return c.id === id })[0].name }
+function status(id) { var best = "locked"; S.visits.forEach(function (v) { if (v.dest === id && (best === "locked" || PRI[v.status] > PRI[best])) best = v.status }); return best }
+function pill(s) { return '<span class="pill s-' + s + '">' + LABEL[s] + '</span>' }
+function verifiedCount() { return DESTS.filter(function (d) { return status(d.id) === "verified" }).length }
+function catCount(cid) { return DESTS.filter(function (d) { return d.cat === cid && status(d.id) === "verified" }).length }
+function dist(a, b, c, d) {
+  var R = 6371000, r = Math.PI / 180, dl = (c - a) * r, dg = (d - b) * r;
+  var x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
+  return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+/* ---------- kirish ---------- */
+function showReg() {
+  var need = REMOTE ? !localStorage.getItem("ut_consent") : !S.user;
+  $("reg").style.display = need ? "block" : "none";
+  $("rFields").hidden = REMOTE;
+  $("rNote").textContent = REMOTE ? "Telegram profilingiz ishlatiladi." : "Demo versiyada barcha ma’lumot faqat shu qurilmada saqlanadi.";
+}
+$("rGo").onclick = function () {
+  if (!$("rConsent").checked) { toast("Davom etish uchun rozilik kerak."); return }
+  if (REMOTE) { localStorage.setItem("ut_consent", "1"); showReg(); return }
+  var n = $("rName").value.trim(), c = $("rContact").value.trim();
+  if (!n || !c) { toast("Ism va telefon yoki emailni kiriting."); return }
+  S.user = { name: n, contact: c, id: "EX-" + rid(6), created: Date.now(), consent: true };
+  save(); showReg(); renderAll(); toast("Explorer ID tayyor: " + S.user.id);
+};
+
+/* ---------- tab ---------- */
+var tabs = document.querySelectorAll("nav.tabs button");
+function go(v) {
+  tabs.forEach(function (b) { b.setAttribute("aria-selected", b.dataset.v === v ? "true" : "false") });
+  document.querySelectorAll(".view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v) });
+  window.scrollTo(0, 0);
+  if (v === "map") initMap();
+}
+tabs.forEach(function (b) { b.onclick = function () { go(b.dataset.v) } });
+function bindItems(root) { root.querySelectorAll(".item[data-d]").forEach(function (b) { b.onclick = function () { openDest(b.dataset.d) } }) }
+
+/* ---------- Passport ---------- */
+function renderPassport() {
+  if (!S.user) return;
+  var n = verifiedCount();
+  $("pName").textContent = S.user.name; $("pId").textContent = "Explorer ID: " + S.user.id; $("hId").textContent = S.user.id;
+  $("pCount").textContent = n; $("pBar").style.width = (n / DESTS.length * 100) + "%";
+  var cnt = { submitted: 0, review: 0, rejected: 0 };
+  DESTS.forEach(function (d) { var s = status(d.id); if (cnt[s] !== undefined) cnt[s]++ });
+  $("pSum").textContent = "Tekshiruvda: " + (cnt.review + cnt.submitted) + " · Rad etilgan: " + cnt.rejected;
+  $("pList").innerHTML = DESTS.map(function (d) {
+    return '<button class="item" data-d="' + d.id + '"><span><b>' + esc(d.name) + '</b><small>' + esc(catName(d.cat)) + '</small></span>' + pill(status(d.id)) + '</button>';
+  }).join("");
+  bindItems($("pList"));
+}
+
+/* ---------- Manzillar ---------- */
+function renderDest() {
+  $("dList").innerHTML = CATS.map(function (c) {
+    var items = DESTS.filter(function (d) { return d.cat === c.id }).map(function (d) {
+      return '<button class="item" data-d="' + d.id + '"><span><b>' + esc(d.name) + '</b><small>' + (d.height ? esc(d.height) + ' m' : 'Batafsil') + '</small></span>' + pill(status(d.id)) + '</button>';
+    }).join("");
+    return '<div class="catT"><span>' + esc(c.name) + '</span><em>' + catCount(c.id) + '/3</em></div>' + items;
+  }).join("");
+  bindItems($("dList"));
+}
+var dlgDest = null;
+function openDest(id) {
+  var d = destById(id); dlgDest = id;
+  function v(x, u) { return x == null ? '<span class="muted">Kiritilmagan</span>' : esc(x) + (u || "") }
+  $("dlgBody").innerHTML = '<h2 style="margin-bottom:4px">' + esc(d.name) + '</h2><div class="muted" style="margin-bottom:8px">' + esc(catName(d.cat)) + ' · ' + pill(status(id)) + '</div>' +
+    '<dl class="kv"><dt>Koordinata</dt><dd>' + (d.lat != null ? d.lat + ', ' + d.lng : '<span class="muted">Kiritilmagan</span>') + '</dd>' +
+    '<dt>Balandlik</dt><dd>' + v(d.height, " m") + '</dd><dt>Murakkablik</dt><dd>' + v(d.difficulty) + '</dd>' +
+    '<dt>Mavsum</dt><dd>' + v(d.season) + '</dd><dt>Yo‘l / transport</dt><dd>' + v(d.route) + '</dd>' +
+    '<dt>Xavfsizlik</dt><dd>' + v(d.safety) + '</dd><dt>Tasdiq radiusi</dt><dd>' + d.radius + ' m</dd></dl>';
+  var dl = $("dlg"); if (dl.showModal) dl.showModal(); else dl.setAttribute("open", "");
+}
+$("dlgClose").onclick = function () { $("dlg").close() };
+$("dlgVerify").onclick = function () { $("dlg").close(); $("vDest").value = dlgDest; resetVerify(); go("verify") };
+$("dlg2Close").onclick = function () { $("dlg2").close() };
+
+/* ---------- Xarita ---------- */
+var map = null, mapTried = false;
+function initMap() {
+  var withC = DESTS.filter(function (d) { return d.lat != null });
+  $("mapNote").textContent = withC.length ? withC.length + " ta manzil xaritada." : "Hozircha hech bir manzilga tekshirilgan koordinata kiritilmagan. Koordinatalarni destinations.json ga qo‘shing.";
+  if (map) { setTimeout(function () { map.invalidateSize() }, 50); return }
+  if (mapTried) return; mapTried = true;
+  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+  var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+  s.onload = function () {
+    map = L.map("map").setView([41.3, 64.5], 5);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+    var pts = [];
+    withC.forEach(function (d) { L.marker([d.lat, d.lng]).addTo(map).bindPopup(esc(d.name) + " — " + LABEL[status(d.id)]); pts.push([d.lat, d.lng]) });
+    if (pts.length) map.fitBounds(pts, { padding: [30, 30] });
+  };
+  s.onerror = function () { mapTried = false; $("mapNote").textContent = "Xarita yuklanmadi. Internetni tekshiring." };
+  document.body.appendChild(s);
+}
+$("mapMe").onclick = function () {
+  if (!map) { toast("Xarita hali yuklanmadi."); return }
+  getPos(function (p) { map.setView([p.lat, p.lng], 12); L.circleMarker([p.lat, p.lng], { radius: 8 }).addTo(map) }, function () { toast("Joylashuv olinmadi.") });
+};
+
+/* ---------- Joylashuv: brauzer, zaxira — Telegram LocationManager ---------- */
+function getPos(ok, fail) {
+  function viaLM() {
+    var LM = TG && TG.LocationManager;
+    if (!(LM && TG.isVersionAtLeast && TG.isVersionAtLeast("8.0"))) return fail();
+    LM.init(function () {
+      if (!LM.isLocationAvailable) return fail();
+      LM.getLocation(function (d) {
+        if (!d) return fail();
+        ok({ lat: d.latitude, lng: d.longitude, acc: d.horizontal_accuracy == null ? null : d.horizontal_accuracy });
+      });
+    });
+  }
+  if (!navigator.geolocation) return viaLM();
+  navigator.geolocation.getCurrentPosition(
+    function (p) { ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }) },
+    function () { IN_TG ? viaLM() : fail() },
+    { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 }
+  );
+}
+
+/* ---------- Verify Visit ---------- */
+var cur = { gps: null, photo: null, blob: null };
+function fillSelect() {
+  var keep = $("vDest").value;
+  $("vDest").innerHTML = CATS.map(function (c) {
+    return '<optgroup label="' + esc(c.name) + '">' + DESTS.filter(function (d) { return d.cat === c.id }).map(function (d) {
+      return '<option value="' + d.id + '">' + esc(d.name) + (status(d.id) === "verified" ? " ✓" : "") + '</option>' }).join("") + '</optgroup>';
+  }).join("");
+  if (keep) $("vDest").value = keep;
+}
+function resetVerify() {
+  cur = { gps: null, photo: null, blob: null };
+  $("vGpsInfo").hidden = true; $("vGpsMsg").textContent = ""; $("vFile").value = "";
+  $("preview").style.display = "none"; $("vPhotoMsg").textContent = "Manzilni tasdiqlovchi o‘z suratingizni oling.";
+}
+$("vDest").onchange = resetVerify;
+$("vGps").onclick = function () {
+  $("vGpsMsg").textContent = "Aniqlanmoqda…"; $("vGps").disabled = true;
+  getPos(function (p) {
+    $("vGps").disabled = false;
+    var d = destById($("vDest").value), dd = d.lat != null ? Math.round(dist(p.lat, p.lng, d.lat, d.lng)) : null;
+    cur.gps = { lat: p.lat, lng: p.lng, acc: p.acc, dist: dd, t: Date.now() };
+    $("vGpsInfo").innerHTML = '<dt>Koordinata</dt><dd>' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + '</dd><dt>Aniqlik</dt><dd>' + (p.acc == null ? "noma’lum" : Math.round(p.acc) + " m") + '</dd><dt>Masofa</dt><dd>' + (dd == null ? "manzil koordinatasi yo‘q" : dd + " m") + '</dd>';
+    $("vGpsInfo").hidden = false; $("vGpsMsg").textContent = "";
+  }, function () {
+    $("vGps").disabled = false;
+    $("vGpsMsg").textContent = "Joylashuv aniqlanmadi yoki ruxsat berilmadi. GPS’siz ham yuborishingiz mumkin — bu qo‘lda tekshiruvga tushadi.";
+  });
+};
+$("vFile").onchange = function () {
+  var f = this.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var m = 800, k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      cur.photo = c.toDataURL("image/jpeg", .7);
+      c.toBlob(function (b) { cur.blob = b }, "image/jpeg", .7);
+      $("preview").src = cur.photo; $("preview").style.display = "block"; $("vPhotoMsg").textContent = "Foto tayyor.";
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+/* Demo rejim uchun mijoz tomonida qaror (haqiqiy rejimda server hal qiladi) */
+function decide(d, g) {
+  if (!g) return { s: "review", why: "GPS olinmadi" };
+  if (d.lat == null) return { s: "review", why: "Manzil koordinatasi kiritilmagan" };
+  if (g.acc == null) return { s: "review", why: "GPS aniqligi noma’lum" };
+  if (g.acc > MAX_ACCURACY) return { s: "review", why: "GPS aniqligi past (" + Math.round(g.acc) + " m)" };
+  if (g.dist <= d.radius) return { s: "verified", why: "Radius ichida (" + g.dist + " m)" };
+  if (g.dist <= d.radius * 3) return { s: "review", why: "Radiusga yaqin (" + g.dist + " m)" };
+  return { s: "rejected", why: "Manzildan uzoqda (" + g.dist + " m)" };
+}
+function sentMsg(s, why) { return s === "verified" ? "Tasdiqlandi! Stamp ochildi." : s === "review" ? "Qo‘lda tekshiruvga yuborildi: " + why : "Rad etildi: " + why + ". Qayta yuborishingiz mumkin." }
+$("vSend").onclick = function () {
+  if (!S.user) return;
+  var id = $("vDest").value, d = destById(id);
+  if (status(id) === "verified") { toast("Bu manzil allaqachon tasdiqlangan."); return }
+  if (!cur.photo || (REMOTE && !cur.blob)) { toast("Avval foto yuklang."); return }
+  if (REMOTE) {
+    var fd = new FormData();
+    fd.append("dest", id); fd.append("photo", cur.blob, "visit.jpg"); fd.append("offline", navigator.onLine ? "0" : "1");
+    if (cur.gps) { fd.append("lat", cur.gps.lat); fd.append("lng", cur.gps.lng); if (cur.gps.acc != null) fd.append("acc", cur.gps.acc) }
+    $("vSend").disabled = true; toast("Yuborilmoqda…");
+    api("/api/visit", { method: "POST", body: fd }).then(function (r) {
+      resetVerify(); hap(r.status === "verified" ? "success" : r.status === "review" ? "warning" : "error");
+      toast(sentMsg(r.status, r.why)); return refresh();
+    }).catch(function (e) { hap("error"); toast(e.message) }).then(function () { $("vSend").disabled = false });
+    return;
+  }
+  var res = decide(d, cur.gps);
+  var visit = { id: "V-" + Date.now().toString(36) + rid(3), dest: id, status: res.s, why: res.why,
+    lat: cur.gps ? cur.gps.lat : null, lng: cur.gps ? cur.gps.lng : null, acc: cur.gps ? cur.gps.acc : null, dist: cur.gps ? cur.gps.dist : null,
+    t: Date.now(), offline: !navigator.onLine, photo: cur.photo };
+  S.visits.push(visit);
+  if (!save()) { S.visits.pop(); return }
+  resetVerify(); renderAll(); toast(sentMsg(res.s, res.why));
+};
+function renderHist() {
+  var list = S.visits.slice().reverse();
+  $("vHist").innerHTML = list.length ? list.map(function (v) {
+    return '<div class="item" style="cursor:default"><span><b>' + esc(destById(v.dest).name) + '</b><small>' + fmtDate(v.t) + ' · ' + esc(v.why || "") + (v.offline ? " · oflayn" : "") + '</small></span>' + pill(v.status) + '</div>';
+  }).join("") : '<p class="muted">Hali tashrif yuborilmagan.</p>';
+}
+
+/* ---------- Achievements (+ demo admin faqat demo rejimda) ---------- */
+function renderAch() {
+  $("aList").innerHTML = CATS.map(function (c) {
+    var st = DESTS.filter(function (d) { return d.cat === c.id }).map(function (d) {
+      var ok = status(d.id) === "verified";
+      return '<div class="stamp' + (ok ? ' ok' : '') + '">' + esc(d.name) + '<small>' + (ok ? "Verified" : LABEL[status(d.id)]) + '</small></div>';
+    }).join("");
+    return '<div class="catT"><span>' + esc(c.name) + '</span><em>' + catCount(c.id) + '/3</em></div><div class="stamps">' + st + '</div>';
+  }).join("");
+  $("adminNote").hidden = !REMOTE; $("demoAdmin").hidden = REMOTE; $("dataBox").hidden = REMOTE;
+  if (REMOTE) return;
+  var rev = S.visits.filter(function (v) { return v.status === "review" });
+  $("adminList").innerHTML = rev.length ? rev.map(function (v) {
+    return '<div class="card" style="padding:12px"><b>' + esc(destById(v.dest).name) + '</b><div class="muted">' + esc(v.why || "") + '</div>' +
+      (v.photo ? '<img src="' + v.photo + '" alt="Foto" style="max-width:100%;max-height:160px;border-radius:6px;margin:8px 0">' : '') +
+      '<div class="row"><button class="btn sm" data-a="ok" data-v="' + v.id + '">Tasdiqlash</button><button class="btn alt sm" data-a="no" data-v="' + v.id + '">Rad etish</button></div></div>';
+  }).join("") : '<p class="muted">Tekshiruvda tashrif yo‘q.</p>';
+  $("adminList").querySelectorAll("button[data-a]").forEach(function (b) {
+    b.onclick = function () {
+      var v = S.visits.filter(function (x) { return x.id === b.dataset.v })[0];
+      v.status = b.dataset.a === "ok" ? "verified" : "rejected"; v.why = (v.why || "") + " · admin: " + (v.status === "verified" ? "tasdiqladi" : "rad etdi");
+      save(); renderAll();
+    };
+  });
+}
+
+/* ---------- Finisher ---------- */
+function renderFin() {
+  var total = DESTS.length, n = verifiedCount(), all = n === total, cats = CATS.every(function (c) { return catCount(c.id) === 3 });
+  var fin = S.finisher;
+  $("fStatus").innerHTML = fin && fin.id ? '<div class="big" style="font-size:32px">' + esc(fin.id) + '</div><p class="muted">Finisher ID berilgan.</p>' :
+    fin ? '<p>So‘rov yuborilgan. Administrator yakuniy tekshiruvi kutilmoqda.</p>' : '<p>Progress: <b>' + n + '/' + total + '</b></p>';
+  var steps = [
+    [all, "18 ta manzilning barchasi Verified"], [cats, "Har bir kategoriya 3/3"],
+    [!!fin, "Administrator yakuniy tekshiruvi"], [!!(fin && fin.id), "Finisher ID berilishi"],
+    [!!(fin && fin.id), "Elektron sertifikat"], [!!(fin && fin.medal), "Medal buyurtmasi qabul qilinishi"]
+  ];
+  $("fSteps").innerHTML = steps.map(function (s) { return '<li class="' + (s[0] ? "done" : "") + '">' + s[1] + '</li>' }).join("");
+  var h = "";
+  if (!fin) h = '<button class="btn block" id="fReq" ' + ((all && cats) ? "" : "disabled") + '>Finisher so‘rovini yuborish</button>';
+  else if (!fin.id) h = REMOTE ? '<p class="muted">Administrator Finisher ID berganda bot xabar yuboradi.</p>' :
+    '<p class="muted">Demo: administrator ID berishini sinash uchun:</p><button class="btn alt block" id="fGive">Finisher ID berish (demo admin)</button>';
+  else h = '<button class="btn block" id="fCert">Sertifikatni ko‘rish / saqlash</button>' +
+    (fin.medal ? '<p class="muted" style="margin-top:10px">Medal buyurtmasi qabul qilingan.</p>' : '<button class="btn alt block" id="fMedal" style="margin-top:10px">Medal buyurtma qilish</button>');
+  $("fAct").innerHTML = h;
+  function act(path, localFn, msg) {
+    if (REMOTE) api(path, { method: "POST" }).then(function () { if (msg) toast(msg); return refresh() }).catch(function (e) { toast(e.message) });
+    else { localFn(); save(); renderAll(); if (msg) toast(msg) }
+  }
+  if ($("fReq")) $("fReq").onclick = function () { act("/api/finisher/request", function () { S.finisher = { id: null, medal: false } }) };
+  if ($("fGive")) $("fGive").onclick = function () { S.finisher.id = "UT-2026-" + String(Math.floor(Math.random() * 99999) + 1).padStart(5, "0"); save(); renderAll() };
+  if ($("fMedal")) $("fMedal").onclick = function () { act("/api/finisher/medal", function () { S.finisher.medal = true }, "Buyurtma qabul qilindi. Narx va yetkazib berish sizga bildiriladi.") };
+  if ($("fCert")) $("fCert").onclick = cert;
+}
+function cert() {
+  var c = document.createElement("canvas"); c.width = 1200; c.height = 800; var x = c.getContext("2d");
+  x.fillStyle = "#EEF3F2"; x.fillRect(0, 0, 1200, 800);
+  x.strokeStyle = "#1F5C4A"; x.lineWidth = 10; x.strokeRect(30, 30, 1140, 740);
+  x.fillStyle = "#12242C"; x.textAlign = "center";
+  x.font = "800 78px 'Bricolage Grotesque',Arial,sans-serif"; x.fillText("Unlimited Trail", 600, 190);
+  x.font = "500 34px Arial,sans-serif"; x.fillText("Finisher sertifikati", 600, 250);
+  x.font = "800 64px 'Bricolage Grotesque',Arial,sans-serif"; x.fillStyle = "#1F5C4A"; x.fillText(S.user.name, 600, 400);
+  x.fillStyle = "#12242C"; x.font = "500 32px Arial,sans-serif";
+  x.fillText("O‘zbekistonning " + DESTS.length + " ta tabiiy maskanini bosib o‘tdi", 600, 470);
+  x.font = "800 46px Arial,sans-serif"; x.fillText(S.finisher.id, 600, 590);
+  x.font = "500 26px Arial,sans-serif"; x.fillText("Explorer ID: " + S.user.id + " · " + new Date().toLocaleDateString("uz-UZ"), 600, 660);
+  var url = c.toDataURL("image/png");
+  $("certImg").src = url; $("certDl").href = url; $("certDl").download = "finisher-" + S.finisher.id + ".png";
+  var dl = $("dlg2"); if (dl.showModal) dl.showModal(); else dl.setAttribute("open", "");
+}
+
+/* ---------- ma’lumot (demo rejim) ---------- */
+$("exportBtn").onclick = function () {
+  var copy = JSON.parse(JSON.stringify(S)); copy.visits.forEach(function (v) { v.photo = v.photo ? "[foto]" : null });
+  var a = document.createElement("a"); a.download = "unlimited-trail-data.json"; a.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(copy, null, 2)); a.click();
+};
+$("wipeBtn").onclick = function () {
+  if (confirm("Barcha ma’lumot, profil va suratlar o‘chiriladi. Davom etasizmi?")) { localStorage.removeItem(KEY); S = { user: null, visits: [], finisher: null }; showReg(); renderAll(); go("passport") }
+};
+
+function renderAll() { if (!DESTS.length) return; fillSelect(); renderPassport(); renderDest(); renderHist(); renderAch(); renderFin() }
+
+/* ---------- ishga tushirish ---------- */
+fetch("destinations.json", { cache: "no-cache" }).then(function (r) { return r.json() }).then(function (j) {
+  CATS = j.cats; DESTS = j.dests;
+  if (REMOTE) {
+    var u = (TG.initDataUnsafe && TG.initDataUnsafe.user) || {};
+    S.user = { name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "Explorer", id: "EX-" + Number(u.id || 0).toString(36).toUpperCase() };
+    showReg(); renderAll(); go("passport"); refresh();
+  } else {
+    S = loadLocal();
+    if (IN_TG && TG.initDataUnsafe && TG.initDataUnsafe.user) $("rName").value = TG.initDataUnsafe.user.first_name || "";
+    showReg(); renderAll(); go("passport");
+  }
+}).catch(function () { toast("destinations.json yuklanmadi") });
+</script>
+</body>
+</html>

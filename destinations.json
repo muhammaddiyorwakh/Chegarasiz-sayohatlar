@@ -1,0 +1,35 @@
+{
+  "cats": [
+    { "id": "p3", "name": "3000+ Peaks" },
+    { "id": "fo", "name": "Forests" },
+    { "id": "wf", "name": "Waterfalls" },
+    { "id": "p2", "name": "2000+ Peaks" },
+    { "id": "lk", "name": "Lakes" },
+    { "id": "cv", "name": "Caves" }
+  ],
+  "dests": [
+    { "id": "p31", "cat": "p3", "name": "Katta Chimyon", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "p32", "cat": "p3", "name": "Boboytog‘", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "p33", "cat": "p3", "name": "Peak Oxotnichiy", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+
+    { "id": "fo1", "cat": "fo", "name": "Manzil 4", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "fo2", "cat": "fo", "name": "Manzil 5", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "fo3", "cat": "fo", "name": "Manzil 6", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+
+    { "id": "wf1", "cat": "wf", "name": "Manzil 7", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "wf2", "cat": "wf", "name": "Manzil 8", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "wf3", "cat": "wf", "name": "Manzil 9", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+
+    { "id": "p21", "cat": "p2", "name": "Manzil 10", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "p22", "cat": "p2", "name": "Manzil 11", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "p23", "cat": "p2", "name": "Manzil 12", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+
+    { "id": "lk1", "cat": "lk", "name": "Manzil 13", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "lk2", "cat": "lk", "name": "Manzil 14", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "lk3", "cat": "lk", "name": "Manzil 15", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+
+    { "id": "cv1", "cat": "cv", "name": "Manzil 16", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "cv2", "cat": "cv", "name": "Manzil 17", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null },
+    { "id": "cv3", "cat": "cv", "name": "Manzil 18", "lat": null, "lng": null, "radius": 200, "height": null, "difficulty": null, "season": null, "route": null, "safety": null }
+  ]
+}
